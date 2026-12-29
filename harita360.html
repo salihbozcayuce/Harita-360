@@ -970,6 +970,9 @@ body.zone-on #ftCard, body.cmp-on #zonePanel, body.sube-on #zonePanel { display:
 .yo-mod details { margin-top: var(--space-xs); } .yo-mod summary { min-height: 28px; color: var(--color-accent-2); font-weight: 600; cursor: pointer; } .yo-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-xs) var(--space-sm); margin-top: var(--space-xs); } .yo-rules label { font-size: var(--text-xs); color: var(--color-muted); } #yonetim .search-box { font-size: var(--text-sm); }
 .yo-warn { margin-top: var(--space-xs); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-control); background: var(--color-new-soft); color: var(--color-new-ink); }
 .yo-side { position: sticky; top: 0; padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-surface); } .yo-side h3 { margin-top: var(--space-md); font-size: var(--text-md); color: var(--color-ink); } .yo-tot { display: flex; justify-content: space-between; align-items: baseline; color: var(--color-ink); } .yo-tot b { font-size: var(--text-3xl); font-variant-numeric: tabular-nums; }
+#resetBar { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: var(--space-xs) var(--space-md); border-top: 1px solid var(--color-rule); background: var(--color-surface); } #resetBar[hidden] { display: none; }
+#resetBar button { width: 100%; min-height: 40px; border-color: var(--color-ink); background: var(--color-ink); color: var(--color-on-ink); font-weight: 600; }
+@media (min-width: 768px) { #resetFilters { display: none; } }
 .yo-acts { display: grid; gap: var(--space-xs); margin-top: var(--space-sm); }
 .card-skor ul { margin: var(--space-2xs) 0; padding-left: 18px; } .card-skor summary { min-height: 28px; color: var(--color-accent-2); font-weight: 600; cursor: pointer; } .card-skor b { color: var(--color-ink); } .item-badge.skor { background: var(--color-ink); color: var(--color-on-ink); }
 .yo-hist { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin-top: var(--space-xs); } .yo-hist i { flex: 1; min-height: 1px; border-radius: 2px 2px 0 0; background: var(--color-accent); } .yo-ax { display: flex; justify-content: space-between; font-size: var(--text-xs); color: var(--color-muted); }
@@ -1040,11 +1043,13 @@ body.zone-on #ftCard, body.cmp-on #zonePanel, body.sube-on #zonePanel { display:
       <div class="ds-tile ds-prosp"><strong id="dsProsp">0</strong><span>potansiyel</span></div>
     </div></div>
     <div class="filter-group" id="nlGroup"><label class="group-title" for="nlInput">Hızlı Arama</label>
-      <div class="nl-row"><input type="text" id="nlInput" class="search-box" placeholder="Örn: Konya’da öncelikli tekstil firmaları" autocomplete="off"><button id="nlGo" type="button">Ara</button></div>
+      <div class="nl-row"><input type="text" id="nlInput" class="search-box" placeholder="Firma, VKN veya: Konya’da skoru 80 üzeri" autocomplete="off"><button id="nlGo" type="button">Ara</button></div>
       <div id="nlRes"></div><div id="nlFavs"></div></div>
     <div id="matchCount"></div><div id="activeFilters"></div>
     <div class="side-tabs" role="tablist" aria-label="Kenar paneli"><button type="button" role="tab" id="tabList" aria-controls="results" onclick="setTab('list')">İller</button><button type="button" role="tab" id="tabFilters" aria-controls="filterBody" onclick="setTab('filters')">Filtreler</button><button type="button" role="tab" id="tabYonetim" aria-controls="yonetim" aria-selected="false" onclick="setTab('yonetim')">Yönetim</button></div>
     <div id="filterBody">
+    <div class="filter-group"><div class="group-title">Firma Arama</div><label class="lbl" for="searchInput">Firma Unvanı</label><input type="text" id="searchInput" class="search-box" placeholder="Firma unvanı veya şehir ara..." autocomplete="off">
+      <label class="lbl" for="vknInput">VKN</label><input type="text" id="vknInput" class="search-box" inputmode="numeric" maxlength="14" placeholder="Vergi kimlik no ile ara..." autocomplete="off"></div>
     <div class="filter-group"><div class="group-title">Coğrafi Seçim</div><label class="lbl" for="cityInput">İl</label>
     <div class="chips" id="chips"></div>
     <div class="combo">
@@ -1072,14 +1077,13 @@ body.zone-on #ftCard, body.cmp-on #zonePanel, body.sube-on #zonePanel { display:
       <p class="tool-empty">Aralık seçince verisi yetersiz, skorsuz firmalar gizlenir.</p></div>
     <div class="filter-group"><div class="group-title">Firma Özellikleri</div><div class="flags"><div id="custWrap"><div class="lbl">Müşteri Mi?</div>
       <div class="seg" data-f="cust"><button type="button" data-v="" class="on">Tümü</button><button type="button" data-v="1">Evet</button><button type="button" data-v="0">Hayır</button></div></div>
-    <div id="newWrap"><div class="lbl">Yeni Firma Mı?</div>
+    <div id="newWrap"><div class="lbl">Son 6 Ayda Kurulan</div>
       <div class="seg" data-f="isnew"><button type="button" data-v="" class="on">Tümü</button><button type="button" data-v="1">Evet</button><button type="button" data-v="0">Hayır</button></div></div></div>
     </div>
     <div class="filter-group" id="planGroup"><div class="group-title" id="planTitle">Planlama Etiketi <span id="planCount" class="count-note"></span></div><div id="planFilter" class="plan-filter" role="group" aria-labelledby="planTitle"></div></div>
     <div class="filter-group" id="sectorGroup" style="display:none"><label class="group-title" for="sectorInput">Sektör <span id="sectorCount" class="count-note"></span></label>
       <div class="combo"><input type="text" id="sectorInput" class="search-box" placeholder="Sektör ara ve birden fazla seç..." autocomplete="off"><div id="sectorList"></div></div>
       <div id="sectorChips"></div></div>
-    <div class="filter-group"><label class="group-title" for="searchInput">Firma Arama</label><input type="text" id="searchInput" class="search-box" placeholder="Firma unvanı veya şehir ara..."></div>
     <div class="filter-group"><div class="group-title">Diğer Filtreler</div><div id="sermayeBox" style="display:none">
       <div class="slicer-header"><span class="lbl">Sermaye</span><span class="slicer-values" id="sermayeLabel"></span></div>
       <div class="range-wrap"><div class="range-track"></div><div class="range-fill" id="rangeFill"></div>
@@ -1089,6 +1093,7 @@ body.zone-on #ftCard, body.cmp-on #zonePanel, body.sube-on #zonePanel { display:
     </div>
   </div></div>
   <div id="resultsToolbar"><button type="button" class="link" id="backBtn" hidden onclick="resetMapView()">‹ Tüm iller</button><span class="toolbar-title" id="listTitle">Firma listesi</span><select id="sortSelect" aria-label="Firma sıralama"><option value="relevance">Önerilen sıralama</option><option value="name">Firma adına göre (A’dan Z’ye)</option><option value="capitalDesc">Sermayeye göre (yüksek-düşük)</option><option value="capitalAsc">Sermayeye göre (düşük-yüksek)</option><option value="skor" id="sortSkor" hidden disabled>Potansiyel skoruna göre (yüksek-düşük)</option><option value="customer">Önce müşteriler</option><option value="new">Önce yeni firmalar</option></select></div><div id="results"></div>
+  <div id="resetBar" hidden><button type="button" onclick="resetFilters()">Tüm Filtreleri Temizle</button></div>
 </div>
 
 <div id="map-container">
@@ -1504,7 +1509,7 @@ function recount(){ counts={}; companies.forEach(c=>{ if(c.city) counts[c.city]=
 
 /* ---------- FİLTRELEME ---------- */
 const sermayeActive = () => hasSermaye && (Number($('sermayeMin').value)>sermayeBounds.min || Number($('sermayeMax').value)<sermayeBounds.max);
-const isActive = () => !!sube || !!zn.sel || !!(drawnArea&&drawnArea.length>=3) || selectedDists.size>0 || !!selectedDist || sel.size>0 || (colInfo.cust&&flt.cust!=='') || (colInfo.isnew&&flt.isnew!=='') || selSectors.size>0 || selPlans.size>0 || $('searchInput').value.trim()!=='' || sermayeActive() || skorSuz();
+const isActive = () => !!sube || !!zn.sel || !!(drawnArea&&drawnArea.length>=3) || selectedDists.size>0 || !!selectedDist || sel.size>0 || (colInfo.cust&&flt.cust!=='') || (colInfo.isnew&&flt.isnew!=='') || selSectors.size>0 || selPlans.size>0 || $('searchInput').value.trim()!=='' || $('vknInput').value!=='' || sermayeActive() || skorSuz();
 function skorSuz(){ return typeof window.potansiyelSkor==='function'&&(zn.smin>0||zn.smax<100); }
 
 function filterCompanies(query){
@@ -1520,14 +1525,15 @@ function filterCompanies(query){
   if(selSectors.size) base = base.filter(c=>selSectors.has(c.sector));
   if(selPlans.size) base = base.filter(c=>selPlans.has(planId(c)));
   if(hasSermaye) base = base.filter(c=>c.sermaye===null||(c.sermaye>=minS&&c.sermaye<=maxS));
-  const q=normalizeTR(query); if(!q) return base;
-  const tokens=q.split(/\s+/).filter(Boolean);
+  const vk=$('vknInput').value; if(vk) base=base.filter(c=>vknUyar(c,vk));
+  const q=normalizeTR(query).trim(); if(!q) return base;
+  const tokens=adTok(q);
   return base.map(c=>{
     let score=0;
     if(c.titleNorm.includes(q)) score+=90; else if(c.searchBlob.includes(q)) score+=60;
     let m=0;
     for(const t of tokens){
-      if(c.searchBlob.includes(t)){m++;score+=20;}
+      if(adIcer(c.searchBlob,t)){m++;score+=20;}
       else if(t.length>=4 && c.titleWords.some(w=>w.length>=3&&levenshtein(t,w)<=(t.length>6?2:1))){m++;score+=10;}
     }
     return {c,score:m===tokens.length?score:0};
@@ -1563,12 +1569,12 @@ function refresh(){
   listLimit=150;
   const act=isActive();
   filtered = act ? filterCompanies($('searchInput').value) : [];
-  $('resetFilters').hidden = !act;
+  $('resetFilters').hidden = $('resetBar').hidden = !act;
   $('matchCount').textContent = companies.length ? (act ? `${filtered.length.toLocaleString('tr-TR')} / ${companies.length.toLocaleString('tr-TR')} firma` : '') : '';
   const es=$('emptyState');
   if(!companies.length){ es.textContent='Örnek veri hazırlanıyor…'; es.classList.remove('hide'); }
   else if(!act){ es.classList.add('hide'); }
-  else es.classList.add('hide');
+  else { es.textContent='Bu seçime uyan firma yok.'; es.classList.toggle('hide',filtered.length>0); }
   const nC=filtered.filter(c=>c.isCustomer).length;
   $('lgC').textContent=`Müşterimiz (${nC})`; $('lgP').textContent=`Potansiyel (${filtered.length-nC})`;
   renderChips(); renderActiveFilters(); renderSectorUI(); renderPlanFilter(); renderSubeFilter(); renderSubePanel(); renderZoneFilter(); renderZonePanel(); renderSkorFilter(); updateFinCard(); updateSummary(); updateExportBtn(); updateDistLegend(); renderList(); schedule();
@@ -1610,6 +1616,7 @@ function renderActiveFilters(){
  if(flt.isnew!=='') chips.push({label:'Yeni firma: '+(flt.isnew==='1'?'Evet':'Hayır'),remove:()=>setFilter('isnew','')});
  [...selPlans].forEach(k=>chips.push({label:'Planlama: '+(k?PLAN.find(p=>p[0]===k)[1]:'Etiketsiz'),remove:()=>togglePlan(k)}));
  [...selSectors].forEach(n=>chips.push({label:'Sektör: '+n,remove:()=>toggleSector(n)}));
+ if($('vknInput').value) chips.push({label:'VKN: '+$('vknInput').value,remove:()=>{$('vknInput').value='';refresh();zoomToFilters();}});
  if($('searchInput').value.trim()) chips.push({label:'Arama: '+$('searchInput').value.trim(),remove:()=>{$('searchInput').value='';refresh();}});
  if(sermayeActive()) chips.push({label:'Sermaye aralığı',remove:()=>{ $('sermayeMin').value=sermayeBounds.min;$('sermayeMax').value=sermayeBounds.max;updateSlicer();refresh();}});
  $('activeFilterCount').textContent=chips.length?`(${chips.length} aktif)`:'';
@@ -2257,15 +2264,60 @@ function nlSube(q0){
   if(en&&(en.yan||tek||km)) return {q:km?km.q:q1,sube:en.s,min:km?km.min:0,max:km?km.max:SUBE_KM,var:true};
   return {q:km&&!en?km.q:q,sube:null,min:km?.min,max:km?.max,var:!!km||tek,km:!!km};
 }
+/* ---------- FİRMA YAŞI VE YENİ FİRMA: yalnızca kuruluş tarihinden ---------- */
+function firmaYas(c){   // tam ay; tarih yoksa veya gelecekteyse null
+  const k=c.kurulus, n=new Date(); if(!k) return null; const ay=k.a?(n.getFullYear()-k.y)*12+n.getMonth()+1-k.a-(n.getDate()<k.g?1:0):(n.getFullYear()-k.y)*12;
+  return ay<0||ay>3600?null:{ay,yil:Math.floor(ay/12),net:!!k.a}; }
+function yasText(c){ const y=firmaYas(c); return !y?null:!y.net?(y.yil?`Yaklaşık ${y.yil} yıl`:'1 yıldan az'):y.yil?`${y.yil} yıl`:y.ay?`${y.ay} ay`:'1 aydan az'; }
+const YENI_AY=6;
+function yeniFirma(c){   // son 6 ay içinde (bugün ve sınır günü dahil) kurulan
+  if(!c.kurulus?.a||!firmaYas(c)) return false; const n=new Date(), s=new Date(n.getFullYear(),n.getMonth()-YENI_AY,1), son=new Date(s.getFullYear(),s.getMonth()+1,0).getDate(); s.setDate(Math.min(n.getDate(),son));
+  return new Date(c.kurulus.y,c.kurulus.a-1,c.kurulus.g)>=s; }
+/* ---------- FİRMA ADI VE VKN ARAMASI ---------- */
+const AD_ES={'a.s':['a.s','anonim'],anonim:['anonim','a.s'],ltd:['ltd','limited'],limited:['limited','ltd'],sti:['sti','sirketi'],sirketi:['sirketi','sti'],sanayi:['sanayi','san.'],san:['san'],ticaret:['ticaret','tic.'],tic:['tic']};
+const adTok=q=>q.replace(/(^|\s)a\.?\s?s\.?(?=\s|$)/g,'$1a_s').split(/[\s.,;]+/).filter(Boolean).map(t=>t==='a_s'?'a.s':t), adIcer=(s,t)=>(AD_ES[t]||[t]).some(x=>s.includes(x));
+const vknTemiz=s=>String(s||'').replace(/\D/g,'').slice(0,11);
+const vknUyar=(c,v)=>{ const t=String(c.taxNo||'').replace(/\D/g,''); return !!t&&(t.startsWith(v)||t.padStart(10,'0').startsWith(v)); };   // Excel'de düşen baştaki sıfır da bulunur
+const adVar=T=>T.length>0&&companies.some(c=>T.every(t=>adIcer(c.titleNorm,t)));
+const adYakin=T=>T.length>0&&companies.some(c=>T.every(t=>adIcer(c.titleNorm,t)||(t.length>=4&&c.titleWords.some(w=>w.length>=3&&levenshtein(t,w)<=(t.length>6?2:1)))));
+/* Hızlı aramada filtre sözcüğü sayılan, firma adına yazılmayan sözcükler */
+const NL_BOS=/^(firma(lar|si|yi|nin|lari|larin|larini)?|sirket(ler|i|leri|lerini)?|unvan[a-z]*|vkn|vergi|no|numarasi|olan(lar|lari)?|icin|ile|ila|ve|veya|ki|bul|goster|getir|listele|ara|il|ili|ilinde(ki)?|ilce(si|sinde|sindeki)?|sektor[a-z]*|tum|butun|hepsi|en|az|fazla|cok|maks|max|maksimum|min|minimum|asgari|azami|uzeri(nde|ndeki)?|ustu(nde|ndeki)?|alti(nda|ndaki)?|yukari(si|sinda)?|asagi(si|sinda)?|buyuk|kucuk|yuksek|dusuk|kadar|gecen|gecmeyen|asan|arasi(nda|ndaki)?|araligi(nda|ndaki)?|sermaye[a-z]*|tl|lira|bin|milyon|milyar|mln|mn|km|kilometre|metre|mt|sube[a-z]*|ticari|uzak[a-z]*|yakin[a-z]*|mesafe[a-z]*|yakasi(nda|ndaki)?|bana|bizim|bir|var|daha|skor[a-z]*|puan[a-z]*|potansiyel[a-z]*|musteri[a-z]*|yeni|yeniler|eski|eskiler|olmayan(lar|lari)?|degil|haric|disinda(ki)?|kurulan|kurulmus|kayitli|bulunan|faaliyet|gosteren|etiket[a-z]*)$/;
+function nlVkn(q){ let m=/(?<![a-z0-9])(?:vkn|vergi(?:\s*(?:kimlik|no|numarasi|num))*)\s*[:=]?\s*(\d{3,11})(?!\d)/.exec(q)||/(?<![a-z0-9.,])(\d{10,11})(?![\d.,]*\d)(?!\s*(?:tl|lira|bin|mil|uzeri|ustu|alti))/.exec(q); return m?{v:m[1],q:nlSil(q,m.index,m.index+m[0].length)}:{v:'',q}; }
+/* Skor: "skoru 80 üzeri", "80 üstü skorlu", "skor 60-80 arası", "skoru en fazla 50", "yüksek potansiyelli" */
+function nlSkor(q){
+  const W="(?:potansiyel\\s+)?(?:skor|puan)[a-z]*|potansiyel(?:i|leri)(?=\\s+(?:en\\s|min|ma[xk]|\\d))", N="(\\d{1,3})(?![\\d]|[.,]\\d)(?:\\s*'?\\s*(?:nin|nun|in|un|den|dan|ten|tan|ye|ya|e|a|yi|yu|i|u|lik|luk)(?![a-z]))?(?!\\s*(?:milyar|milyon|mln|mn|bin|tl|lira|km|kilometre|metre|mt)(?![a-z]))",
+    U="(?:uzeri|ustu|yukari|fazla|buyuk|yuksek|asan|gecen)[a-z]*", D="(?:alti(?:nda|ndaki)?|asagi[a-z]*|az|dusuk|kucuk|kadar|gecmeyen)", R=`(?:\\s*(?:ve\\s+|daha\\s+|puan\\s+)*(${U}|${D})(?![a-z]))?`, MN="(en az|minimum|min|asgari)", MX="(en fazla|en cok|maksimum|maks|max|azami)", B='(?<![a-z0-9])';
+  const T=[[`${B}(?:${W})\\s*:?\\s*${N}\\s*(?:-|–|ile|ila|ve)\\s*${N}(?:\\s*(?:arasi|araligi)[a-z]*)?`,m=>[+m[1],+m[2]]],[`${B}${N}\\s*(?:-|–|ile|ila|ve)\\s*${N}(?:\\s*(?:arasi|araligi)[a-z]*)?\\s*(?:${W})`,m=>[+m[1],+m[2]]],
+    [`${B}(?:${W})\\s*:?\\s*(?:${MN}|${MX})\\s*${N}`,m=>m[1]?[+m[3],100]:[0,+m[3]]],[`${B}(?:${MN}|${MX})\\s*${N}\\s*(?:${W})`,m=>m[1]?[+m[3],100]:[0,+m[3]]],
+    [`${B}(?:${W})\\s*:?\\s*${N}${R}`,m=>m[2]&&new RegExp(`^${D}$`).test(m[2])?[0,+m[1]]:[+m[1],100]],[`${B}${N}${R}\\s*(?:${W})`,m=>m[2]&&new RegExp(`^${D}$`).test(m[2])?[0,+m[1]]:[+m[1],100]],
+    [`${B}yuksek\\s+(?:potansiyel|skor|puan)[a-z]*(?:\\s+(?:skor|puan)[a-z]*)?|${B}(?:potansiyel\\s+)?(?:skor|puan|potansiyel)[a-z]*\\s+yuksek`,()=>[POT_YUKSEK,100]]];
+  for(const [r,f] of T){ const m=new RegExp(r).exec(q); if(!m) continue; let [a,b]=f(m).map(v=>Math.min(100,v)); if(a>b) [a,b]=[b,a]; return {min:a,max:b,q:nlSil(q,m.index,m.index+m[0].length)}; }
+  const y=new RegExp(`${B}(?:potansiyel\\s+)?skor[a-z]*`).exec(q); return y?{eksik:true,q:nlSil(q,y.index,y.index+y[0].length)}:{q};
+}
+const nlYeni=text=>({text:text.trim(),prov:[],dists:[],sect:[],cust:'',isnew:'',smin:null,smax:null,plan:[],name:'',vkn:'',skor:null});
+/* Metin filtre mi, firma adı mı? Unvan kalıbı, "firma:" veya hiçbir filtreye uymayan sözcük varsa firma adı da aranır. */
 function nlParse(text){
-  const S=nlSube(normalizeTR(text)), q=S.q, tk=nlTok(q), spec={text:text.trim(),prov:[],dists:[],sect:[],cust:'',isnew:'',smin:null,smax:null,plan:[]}, notes=[];
+  const t0=normalizeTR(text).replace(/[’‘`´]/g,"'"), acik=/^\s*(?:firma|unvan)\s*:\s*(.+)$/.exec(t0)||/^\s*["“”](.+?)["“”]\s*$/.exec(t0), V=nlVkn(acik?acik[1]:t0), not=[];
+  const W=text.split(/[\s'’‘`´"“”:,]+/).filter(Boolean), ori=s=>s.split(/\s+/).filter(Boolean).map(t=>W.find(w=>normalizeTR(w)===t)||t).join(' ');   // yazılan Türkçe harfler korunur
+  const adla=s=>Object.assign(nlYeni(text),{name:ori(s.trim()),vkn:V.v});
+  if(acik) return adla(V.q);
+  const K=nlSkor(V.q), T=adTok(K.q.replace(/'/g,' ')), kalip=/(^|\s)(a\.?\s?s\.?|ltd\.?(\s?sti\.?)?|sti\.?|anonim|limited|san\.|tic\.|sanayi (ve )?ticaret)(\s|$)/.test(K.q), tam=!K.eksik&&K.min===undefined&&adVar(T);
+  if(tam&&kalip) return adla(V.q);
+  const {spec,left}=nlFiltre(text,K.q); spec.vkn=V.v; spec.unvan=tam;
+  if(left.length&&companies.length){ if(tam) return adla(V.q); if(adYakin(left)) spec.name=ori(left.join(' ')); else { spec.bulunmaz=ori(left.join(' ')); not.push(`“${spec.bulunmaz}” adında firma bulunamadı, bu sözcük aramaya katılmadı.`); } }
+  if(K.eksik) not.push('Skor için bir sayı yazın. Örn: “skoru 80 üzeri”.');
+  if(K.min!==undefined){ if(zSkor()) spec.skor=[K.min,K.max]; else not.push('Potansiyel skoru kapalı. Yönetim sekmesinde ağırlıkları seçip “Haritada Kullan”a basın.'); }
+  spec.not=[spec.not,...not].filter(Boolean).join(' '); return spec;
+}
+function nlFiltre(text,q0){
+  const S=nlSube(q0), q=S.q, tk=nlTok(q), spec=nlYeni(text), notes=[];
   spec.plan=nlPlan(tk,q);
   // İl
   const used=new Set(), ist=P.filter(p=>p.name.startsWith('İstanbul'));
   tk.forEach((t,i)=>{
     const ali=NL_ALIAS[t]; const cand=P.filter(p=>!p.name.startsWith('İstanbul')&&(nlWordMatch(t,normalizeTR(p.name))||(ali&&normalizeTR(p.name)===ali)));
     cand.forEach(p=>{ if(!spec.prov.includes(p.key)) spec.prov.push(p.key); used.add(i); });
-    if(nlWordMatch(t,'istanbul')){ used.add(i); const nx=tk[i+1]||''; const av=nlWordMatch(nx,'avrupa'), an=nlWordMatch(nx,'anadolu');
+    if(nlWordMatch(t,'istanbul')){ used.add(i); const nx=tk[i+1]||''; const av=nlWordMatch(nx,'avrupa'), an=nlWordMatch(nx,'anadolu'); if(av||an) used.add(i+1);
       ist.forEach(p=>{ const n=normalizeTR(p.name); if((av&&n.includes('avrupa'))||(an&&n.includes('anadolu'))||(!av&&!an)){ if(!spec.prov.includes(p.key)) spec.prov.push(p.key); } }); }
   });
   // Ticari şubeye uzaklık
@@ -2274,12 +2326,12 @@ function nlParse(text){
   else if(S.var){ const l=SUBE.filter(s=>spec.prov.some(k=>subeIli(s,k))); spec.not=l.length?`Hangi şube? ${l[0].il}: ${l.map(s=>s.ad.replace(' Ticari Şubesi','')).join(', ')}.`:spec.prov.length?'Bu ilde ticari şube yok.':'Uzaklığın hangi şubeden ölçüleceğini yazın. Örn: “Konya ticari şubesinden en fazla 3 km”.'; }
   // İlçe (tek il varsa)
   if(spec.prov.length===1){ const p=byKey[spec.prov[0]]; (p.dists||[]).forEach(d=>{ const dn=normalizeTR(d.name).split(/[^a-z0-9]+/).filter(Boolean);
-    for(let i=0;i<=tk.length-dn.length;i++){ if(dn.every((w,j)=>j<dn.length-1?tk[i+j]===w:nlWordMatch(tk[i+j],w))){ if(!spec.dists.includes(d.name)) spec.dists.push(d.name); break; } } }); }
+    for(let i=0;i<=tk.length-dn.length;i++){ if(dn.every((w,j)=>j<dn.length-1?tk[i+j]===w:nlWordMatch(tk[i+j],w))){ if(!spec.dists.includes(d.name)) spec.dists.push(d.name); dn.forEach((_,j)=>used.add(i+j)); break; } } }); }
   // Sektör
   if(sectorCounts.size){ const secs=[...sectorCounts.keys()].map(n=>({n,w:normalizeTR(n).split(/[^a-z0-9]+/).filter(w=>w.length>=4)}));
     const m=(t,w)=>t===w||(t.startsWith(w)&&t.length-w.length<=6)||(t.length>=5&&w.startsWith(t)&&w.length-t.length<=3);
     const hit=secs.map(o=>({n:o.n,set:new Set(tk.map((t,i)=>(!used.has(i)&&t.length>=4&&o.w.some(w=>m(t,w)))?i:-1).filter(x=>x>=0))})).filter(o=>o.set.size);
-    hit.forEach(o=>{ if(!hit.some(p=>p!==o&&p.set.size>o.set.size&&[...o.set].every(x=>p.set.has(x)))) spec.sect.push(o.n); }); }
+    hit.forEach(o=>{ if(!hit.some(p=>p!==o&&p.set.size>o.set.size&&[...o.set].every(x=>p.set.has(x)))) spec.sect.push(o.n); }); hit.forEach(o=>o.set.forEach(i=>used.add(i))); }
   // Müşteri / yeni firma
   const neg=i=>[tk[i+1],tk[i+2]].some(x=>['olmayan','olmayanlar','degil','haric','olmayanlari'].includes(x));
   let cu=null;
@@ -2304,11 +2356,11 @@ function nlParse(text){
     const mu=MU[n.unit]||1, v=n.num*mu; if(!n.unit&&v<10000) continue;
     const r=rel(after,before)||'min'; if(r==='min') spec.smin=v; else spec.smax=v; }
   if(spec.smin!==null&&spec.smax!==null&&spec.smin>spec.smax)[spec.smin,spec.smax]=[spec.smax,spec.smin];
-  return spec;
+  return {spec,left:tk.filter((t,i)=>t.length>1&&!used.has(i)&&!NL_SUF.has(t)&&!NL_BOS.test(t)&&!/^[\d.,]+/.test(t))};
 }
-const nlEmpty=s=>!s.sube&&!s.prov.length&&!s.sect.length&&!s.cust&&!s.isnew&&s.smin===null&&s.smax===null&&!(s.plan||[]).length;
+const nlEmpty=s=>!s.sube&&!s.prov.length&&!s.sect.length&&!s.cust&&!s.isnew&&s.smin===null&&s.smax===null&&!(s.plan||[]).length&&!s.name&&!s.vkn&&!s.skor;
 function nlLabels(s){
-  const L=[]; if(s.sube){ const b=SUBE.find(x=>x.ad===s.sube.ad); if(b) L.push('🏦 '+b.ad+': '+subeTxt(b,s.sube.min,s.sube.max)); } if(s.prov.length) L.push('İl: '+s.prov.map(k=>byKey[k]?.name||k).join(', ')); if(s.dists.length) L.push('İlçe: '+s.dists.join(', '));
+  const L=[]; if(s.name) L.push('Firma: '+s.name.toLocaleUpperCase('tr')); if(s.vkn) L.push('VKN: '+s.vkn); if(s.skor) L.push(`Potansiyel skoru: ${s.skor[0]}-${s.skor[1]}${zSkor()?'':' (skor kapalı)'}`); if(s.sube){ const b=SUBE.find(x=>x.ad===s.sube.ad); if(b) L.push('🏦 '+b.ad+': '+subeTxt(b,s.sube.min,s.sube.max)); } if(s.prov.length) L.push('İl: '+s.prov.map(k=>byKey[k]?.name||k).join(', ')); if(s.dists.length) L.push('İlçe: '+s.dists.join(', '));
   if(s.sect.length) L.push('Sektör: '+s.sect.join(', ')); if(s.cust) L.push('Müşteri: '+(s.cust==='1'?'Evet':'Hayır')); if(s.isnew) L.push('Yeni firma: '+(s.isnew==='1'?'Evet':'Hayır')); if((s.plan||[]).length) L.push(nlPlanLabel(s.plan));
   if(s.smin!==null&&s.smax!==null) L.push('Sermaye: '+fmtMoney(s.smin)+' – '+fmtMoney(s.smax)); else if(s.smin!==null) L.push('Sermaye ≥ '+fmtMoney(s.smin)); else if(s.smax!==null) L.push('Sermaye ≤ '+fmtMoney(s.smax));
   return L;
@@ -2318,26 +2370,27 @@ function nlApply(s){
   sel.clear(); selectedDist=null; selectedDists.clear(); s.prov.forEach(k=>{ if(byKey[k]) sel.add(k); });
   if(sel.size===1&&s.dists.length){ const p=byKey[[...sel][0]]; (p.dists||[]).forEach(d=>{ if(s.dists.includes(d.name)) selectedDists.add(d); }); syncSelectedDistrict(); }
   flt={cust:colInfo.cust?s.cust:'',isnew:colInfo.isnew?s.isnew:''}; syncSeg();
-  selSectors.clear(); selPlans.clear(); (s.plan||[]).forEach(k=>selPlans.add(k)); s.sect.forEach(n=>{ if(sectorCounts.has(n)) selSectors.add(n); }); $('sectorInput').value=''; $('searchInput').value=''; $('cityInput').value='';
+  selSectors.clear(); selPlans.clear(); (s.plan||[]).forEach(k=>selPlans.add(k)); s.sect.forEach(n=>{ if(sectorCounts.has(n)) selSectors.add(n); }); $('sectorInput').value=''; $('searchInput').value=s.name||''; $('vknInput').value=s.vkn||''; $('cityInput').value=''; [zn.smin,zn.smax]=s.skor&&zSkor()?s.skor:[0,100];
   if(hasSermaye){ ['sermayeMin','sermayeMax'].forEach(id=>$(id).step=1);
     const lo=s.smin===null?sermayeBounds.min:Math.max(sermayeBounds.min,Math.min(s.smin,sermayeBounds.max)), hi=s.smax===null?sermayeBounds.max:Math.min(sermayeBounds.max,Math.max(s.smax,sermayeBounds.min));
     $('sermayeMin').value=lo; $('sermayeMax').value=hi; updateSlicer(); }
-  if(sb&&companies.length){ subePick(sb,s.sube.min,s.sube.max); return; }
-  updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters();
+  if(sb&&companies.length) subePick(sb,s.sube.min,s.sube.max);
+  else { updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters(); }
+  if((s.name||s.vkn)&&companies.length){ setTab('list'); if(filtered.length===1) selectCompany(filtered[0],true); }   // tek sonuçta firma kartı açılır
 }
 let nlLast=null;
 function nlSearch(){
   const text=$('nlInput').value.trim(), box=$('nlRes'); if(!text){ box.innerHTML=''; nlLast=null; return; }
   const spec=nlParse(text); nlLast=spec;
-  if(nlEmpty(spec)){ box.innerHTML='<span class="nl-warn">'+(spec.not?escapeHtml(spec.not):'Filtre olarak anlaşılamadı. Şubeye uzaklık (ör. “Konya ticari şubesinden en fazla 3 km”), il, sektör, müşteri / yeni firma durumu, planlama etiketi (ör. “öncelikli”) veya sermaye (ör. “5 milyon üzeri”) belirtmeyi deneyin.')+'</span>'; nlLast=null; return; }
+  if(nlEmpty(spec)){ box.innerHTML='<span class="nl-warn">'+(spec.not?escapeHtml(spec.not):!companies.length?'Veri hazırlanıyor, birazdan tekrar deneyin.':'Anlaşılamadı. Firma unvanı, VKN, skor (ör. “skoru 80 üzeri”), şubeye uzaklık (ör. “Konya ticari şubesinden en fazla 3 km”), il, sektör, müşteri / yeni firma durumu, planlama etiketi (ör. “öncelikli”) veya sermaye (ör. “5 milyon üzeri”) belirtmeyi deneyin.')+'</span>'; nlLast=null; return; }
   const warn=[]; if(spec.not) warn.push(escapeHtml(spec.not)); if(!companies.length&&(spec.sube||spec.sect.length||spec.smin!==null||spec.smax!==null)) warn.push('Örnek veri hazırlanıyor, birazdan tekrar deneyin.');
   if(spec.smin!==null||spec.smax!==null){ if(companies.length&&!hasSermaye) warn.push('Veride sermaye sütunu yok, sermaye koşulu uygulanamadı.'); }
   if(!sectorCounts.size&&/sektor/.test(normalizeTR(text))) warn.push('Veride sektör sütunu yok.');
   nlApply(spec);
   if(spec.plan.length&&!spec.plan.includes('')&&companies.length&&!companies.some(c=>spec.plan.includes(planId(c)))) warn.push('Bu etikette firma yok. Etiketler firma kartından verilir.');
   box.innerHTML='<div>Anlaşılan filtreler:</div><div class="nl-chips">'+nlLabels(spec).map(l=>'<span class="nl-chip">'+escapeHtml(l)+'</span>').join('')+'</div><div>'+(companies.length?filtered.length.toLocaleString('tr-TR')+' firma bulundu.':'')+'</div>'+
-    (warn.length?'<div class="nl-warn">'+warn.join(' ')+'</div>':'')+'<button type="button" id="nlSave">☆ Sık kullanılanlara ekle</button><span id="nlMsg"></span>';
-  $('nlSave').onclick=nlSaveFav;
+    (warn.length?'<div class="nl-warn">'+warn.join(' ')+'</div>':'')+(spec.unvan&&!spec.name?'<button type="button" id="nlAd">Unvanda “'+escapeHtml(text)+'” ara</button> ':'')+'<button type="button" id="nlSave">☆ Sık kullanılanlara ekle</button><span id="nlMsg"></span>';
+  $('nlSave').onclick=nlSaveFav; if($('nlAd')) $('nlAd').onclick=()=>{ $('nlInput').value='firma: '+text; nlSearch(); };
 }
 /* Sık kullanılan filtreler (en fazla 3) */
 const NL_MAX=3; let nlFavs=[]; try{ nlFavs=JSON.parse(localStorage.getItem('harita360_favs')||'[]'); if(!Array.isArray(nlFavs)) nlFavs=[]; }catch(e){ nlFavs=[]; }
@@ -2369,9 +2422,9 @@ function exportCSV(){
   const rows=exportRows(); if(!rows.length) return;
   const esc=v=>{ v=String(v==null?'':v); if(/^[=+@]/.test(v)) v="'"+v; return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
   const yn=(has,v)=>has?(v?'Evet':'Hayır'):'';
-  const lines=[['Firma Adı','Vergi No','İl','İlçe','Enlem','Boylam','Sektör','Sermaye','Müşterimiz mi?','Yeni mi?','Kuruluş Tarihi','KKB Ciro','KKB Tüm Bankalar Limit','KKB Tüm Bankalar Risk','KKB Kuveyt Türk Limit','KKB Kuveyt Türk Risk','Planlama',...(zSkor()?['Potansiyel Skoru','Skor Veri Güvenilirliği']:[])].map(esc).join(';')];
+  const lines=[['Firma Adı','Vergi No','İl','İlçe','Enlem','Boylam','Sektör','Sermaye','Müşterimiz mi?','Yeni mi?','Kuruluş Tarihi','Firma Yaşı (yıl)','KKB Ciro','KKB Tüm Bankalar Limit','KKB Tüm Bankalar Risk','KKB Kuveyt Türk Limit','KKB Kuveyt Türk Risk','Planlama',...(zSkor()?['Potansiyel Skoru','Skor Veri Güvenilirliği']:[])].map(esc).join(';')];
   rows.forEach(c=>{ const p=c.city?byKey[c.city]:null, d=p&&p.dists?p.dists.find(x=>inDistrict(x,c.lng,c.lat)):null;
-    lines.push([c.title,c.taxNo||'',p?p.name.replace(/^(İstanbul).*$/,'$1'):'',d?d.name:'',c.lat,c.lng,c.sector||'',c.sermaye===null?'':c.sermaye,yn(colInfo.cust,c.isCustomer),yn(colInfo.isnew,c.isNew),c.kurulus?(c.kurulus.a?[c.kurulus.y,String(c.kurulus.a).padStart(2,'0'),String(c.kurulus.g).padStart(2,'0')].join('-'):c.kurulus.y):'',...['ciro','limit','risk','ktLimit','ktRisk'].map(k=>c.kkb?c.kkb[k]:''),(planOf(c)||[])[1]||'',...(zSkor()?(v=>v===null?['','Yetersiz veri']:[v,skGuven(skA.g[skA.ix.get(c)])])(zSkor()(c)):[])].map(esc).join(';')); });
+    lines.push([c.title,c.taxNo||'',p?p.name.replace(/^(İstanbul).*$/,'$1'):'',d?d.name:'',c.lat,c.lng,c.sector||'',c.sermaye===null?'':c.sermaye,yn(colInfo.cust,c.isCustomer),yn(colInfo.isnew,c.isNew),c.kurulus?(c.kurulus.a?[c.kurulus.y,String(c.kurulus.a).padStart(2,'0'),String(c.kurulus.g).padStart(2,'0')].join('-'):c.kurulus.y):'',firmaYas(c)?.yil??'',...['ciro','limit','risk','ktLimit','ktRisk'].map(k=>c.kkb?c.kkb[k]:''),(planOf(c)||[])[1]||'',...(zSkor()?(v=>v===null?['','Yetersiz veri']:[v,skGuven(skA.g[skA.ix.get(c)])])(zSkor()(c)):[])].map(esc).join(';')); });
   const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}), a=document.createElement('a'), d=new Date().toISOString().slice(0,10);
   a.href=URL.createObjectURL(blob); a.download='harita360_'+(isActive()?'filtreli':'tum')+'_firmalar_'+d+'.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -2381,7 +2434,7 @@ function resetFilters(){
   subeDrop(); rtEnd(); zoneDrop(); zn.card=null; Object.assign(zn,{il:'',ilce:'',loc:'both',km:5,smin:0,smax:100}); $('zoneInput').value=''; zoneKat(false,false); subeCard=null; subeIl=''; $('subeIl').value=''; $('subeInput').value='';
   drawnArea=null; areaDraft=[]; areaSelectMode=false; areaDrawing=false; document.body.classList.remove('area-selecting'); updateAreaUI();
   nlLast=null; $('nlInput').value=''; $('nlRes').innerHTML='';
-  sel.clear(); selectedDist=null; selectedDists.clear(); updateDistrictOptions(); flt={cust:'',isnew:''}; syncSeg(); selSectors.clear(); selPlans.clear(); $('sectorInput').value=''; $('cityInput').value=''; $('searchInput').value='';
+  sel.clear(); selectedDist=null; selectedDists.clear(); updateDistrictOptions(); flt={cust:'',isnew:''}; syncSeg(); selSectors.clear(); selPlans.clear(); $('sectorInput').value=''; $('cityInput').value=''; $('searchInput').value=''; $('vknInput').value='';
   if(hasSermaye){ $('sermayeMin').value=sermayeBounds.min; $('sermayeMax').value=sermayeBounds.max; updateSlicer(); }
   updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters();
 }
@@ -2409,18 +2462,18 @@ function parseCSV(text){
     if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180){skipped++;invalidRows.push({row:i+1,title,reason:'Koordinat eksik veya geçersiz',raw:cols.slice(0,Math.min(cols.length,6)).join(' | ')});continue;}
     let sermaye=null; if(iSerm>=0&&cols[iSerm]){sermaye=tl(cols[iSerm]);}
     const fields=[],parts=[title]; raw.forEach((h,idx)=>{if(idx===iTitle||idx===iLat||idx===iLng||own.has(idx))return;const v=cols[idx]!==undefined&&cols[idx]!==''?cols[idx]:'-';fields.push({key:h,value:v});parts.push(v);});
-    const titleNorm=normalizeTR(title); const c={id:i,lat,lng,title,fields,sermaye,isCustomer:iCust>=0&&String(cols[iCust]||'').trim()==='1',isNew:iNew>=0&&String(cols[iNew]||'').trim()==='1',sector:iSec>=0?String(cols[iSec]||'').trim():'',taxNo:iTax>=0?String(cols[iTax]||'').trim():'',cityRaw:iCity>=0?cols[iCity]:'',titleNorm,searchBlob:normalizeTR(parts.join(' ')),titleWords:titleNorm.split(/[^a-z0-9]+/).filter(Boolean)};
-    c.kurulus=iKur>=0?parseKurulus(cols[iKur]):null; c.kkb=null; if(iK.length){ const o={ciro:null,limit:null,risk:null,ktLimit:null,ktRisk:null}; iK.forEach(([k,x])=>o[k]=tl(cols[x])); if(Object.values(o).some(v=>v!==null)) c.kkb=o; }
+    const titleNorm=normalizeTR(title); const c={id:i,lat,lng,title,fields,sermaye,isCustomer:iCust>=0&&String(cols[iCust]||'').trim()==='1',isNew:false,sector:iSec>=0?String(cols[iSec]||'').trim():'',taxNo:iTax>=0?String(cols[iTax]||'').trim():'',cityRaw:iCity>=0?cols[iCity]:'',titleNorm,searchBlob:normalizeTR(parts.join(' ')),titleWords:titleNorm.split(/[^a-z0-9]+/).filter(Boolean)};
+    c.kurulus=iKur>=0?parseKurulus(cols[iKur]):null; c.isNew=yeniFirma(c); if(iNew>=0) fields.forEach(f=>{ if(f.key===raw[iNew]) f.value=c.isNew?'1':'0'; }); c.kkb=null; if(iK.length){ const o={ciro:null,limit:null,risk:null,ktLimit:null,ktRisk:null}; iK.forEach(([k,x])=>o[k]=tl(cols[x])); if(Object.values(o).some(v=>v!==null)) c.kkb=o; }
     if(iIhr>=0||iIth>=0){ const a=iIhr>=0?tl(cols[iIhr]):null, b=iIth>=0?tl(cols[iIth]):null; c.dis={ihr:a,ith:b}; }
     assignCity(c); data.push(c);
   }
   const missing=[]; if(iTitle<0)missing.push('Firma unvanı');if(iLat<0||iLng<0)missing.push('Enlem / Boylam');
-  return {data,skipped,totalRows:lines.length-1,invalidRows,headers:raw,missing,cols:{cust:iCust>=0,isnew:iNew>=0,sector:iSec>=0},columnNames:{title:iTitle>=0?raw[iTitle]:null,lat:iLat>=0?raw[iLat]:null,lng:iLng>=0?raw[iLng]:null,city:iCity>=0?raw[iCity]:null,cust:iCust>=0?raw[iCust]:null,isnew:iNew>=0?raw[iNew]:null,capital:iSerm>=0?raw[iSerm]:null}};
+  return {data,skipped,totalRows:lines.length-1,invalidRows,headers:raw,missing,cols:{cust:iCust>=0,isnew:iKur>=0,sector:iSec>=0},columnNames:{title:iTitle>=0?raw[iTitle]:null,lat:iLat>=0?raw[iLat]:null,lng:iLng>=0?raw[iLng]:null,city:iCity>=0?raw[iCity]:null,cust:iCust>=0?raw[iCust]:null,isnew:iNew>=0?raw[iNew]:null,capital:iSerm>=0?raw[iSerm]:null}};
 }
 function ingest(res,label){
   companies=res.data; selectedCompany=null; invalidRows=res.invalidRows||[]; colInfo=res.cols||{cust:true,isnew:true}; selSectors.clear(); selPlans.clear(); sectorCounts=new Map(); if(colInfo.sector) companies.forEach(c=>{ if(c.sector) sectorCounts.set(c.sector,(sectorCounts.get(c.sector)||0)+1); }); $('sectorInput').value='';
   $('mapSeg').hidden=!colInfo.cust; setTab(companies.length?'list':'filters'); $('custWrap').classList.toggle('off',!colInfo.cust); $('newWrap').classList.toggle('off',!colInfo.isnew);
-  $('custWrap').title=colInfo.cust?'':'Bu veride müşteri sütunu yok'; $('newWrap').title=colInfo.isnew?'':'Bu veride yeni firma sütunu yok'; if(cmp.on) cmpExit(); subeDrop(); zoneDrop(); zn.card=null; hideCard(); recount(); planMigrate(); recentLoad();
+  $('custWrap').title=colInfo.cust?'':'Bu veride müşteri sütunu yok'; $('newWrap').title=colInfo.isnew?'':'Bu veride kuruluş tarihi sütunu yok'; if(cmp.on) cmpExit(); subeDrop(); zoneDrop(); zn.card=null; hideCard(); recount(); planMigrate(); recentLoad();
   updateSummary();
   setupSlicer(); updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters();
 }
@@ -2454,7 +2507,8 @@ function updateSlicer(){
 function syncSeg(){ document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(x=>{ const on=x.dataset.v===flt[g.dataset.f]; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); })); placeThumbs(); }
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ flt[b.parentElement.dataset.f]=b.dataset.v; syncSeg(); refresh(); if(!b.closest('.map-seg')) zoomToFilters(); }));   // haritadaki seçim görünümü yerinden oynatmaz
 let soon=0; function refreshSoon(){ if(!soon) soon=requestAnimationFrame(()=>{ soon=0; refresh(); }); }
-let st; $('searchInput').addEventListener('input',()=>{ clearTimeout(st); refreshSoon(); st=setTimeout(zoomToFilters,350); });
+let st; $('vknInput').addEventListener('input',e=>{ const v=vknTemiz(e.target.value); if(v!==e.target.value) e.target.value=v; clearTimeout(st); refreshSoon(); st=setTimeout(zoomToFilters,350); });
+$('searchInput').addEventListener('input',()=>{ clearTimeout(st); refreshSoon(); st=setTimeout(zoomToFilters,350); });
 
 /* ---------- HARİTA MATEMATİĞİ ---------- */
 const wx=(lng,z)=>(lng+180)/360*256*Math.pow(2,z), wy=(lat,z)=>uy(lat)*256*Math.pow(2,z);
@@ -2639,12 +2693,12 @@ function draw(){
     const lh=f*1.12,y0=py-(ls.length-1)*lh/2; usedRects.push({x:px,y:py,w:Math.max(...ls.map(t=>ctx.measureText(t).width)),h:ls.length*lh}); ls.forEach((t,i)=>{ctx.strokeText(t,px,y0+i*lh);ctx.fillText(t,px,y0+i*lh);}); };
   const put=(ls,l,f0,color)=>{ const px=X((l[0]+180)/360), py=Y(uy(l[1])); if(px<-80||px>w+80||py<-50||py>h+50) return; putAt(ls,px,py,f0,color); };
   if(showPolitical&&!grp){
-    const items=[];
-    vis.forEach(p=>{
+    const items=[], suz=showPoints&&companies.length>0&&isActive();
+    vis.forEach(p=>{ if(suz&&!sel.has(p.key)&&!firmaliYer(p.key)) return;
       const focused=!dps.length||dps.includes(p);
       if(dA>=.55&&dps.includes(p)){
         ctx.globalAlpha=1;
-        p.dists.forEach(d=>{ if(!onScr(d.bbox)) return;
+        p.dists.forEach(d=>{ if(!onScr(d.bbox)||(suz&&!selectedDists.has(d)&&!firmaliYer(d))) return;
           let it=labCache.dist.get(d); if(it===undefined){ it=fitLabel(d.name,d,32,S); labCache.dist.set(d,it); }
           if(it) put(it.ls,d.label,it.f,'#1e293b'); });
       } else if(onS(p.label)){ const it=labCache.prov.get(p);
@@ -2748,9 +2802,11 @@ function spread(nodes,iter){
     if(k<iter-6) nodes.forEach(n=>{ n.x+=(n.ax-n.x)*.05; n.y+=(n.ay-n.y)*.05; });
   }
 }
+/* Filtre varken yalnızca sonuç firması bulunan il ve ilçelerin adı yazılır */
+function firmaliYer(k){ const o=(typeof k==='string'?groupData().p:groupDists()).get(k); return !!o&&SEG().val(o)>0; }
 function drawBubbles(mode){
   const W=canvas.clientWidth,H=canvas.clientHeight,z=mapState.zoom,S=256*Math.pow(2,z),ox=W/2-wx(mapState.lng,z),oy=H/2-wy(mapState.lat,z), seg=SEG(), TW=S*.053, k=Math.max(.5,Math.min(1.5,TW/1080));
-  const nodes=[], names=[]; bubbles=[]; dots=[];
+  const nodes=[], names=[], suz=isActive(), varP=p=>firmaliYer(p.key), varD=d=>firmaliYer(d); bubbles=[]; dots=[];
   if(mode==='grid'){
     const q=Math.round(z*2)/2, C=165/(256*Math.pow(2,q)), pad=90, x0=Math.floor((-pad-ox)/S/C),x1=Math.floor((W+pad-ox)/S/C),y0=Math.floor((-pad-oy)/S/C),y1=Math.floor((H+pad-oy)/S/C), cells=new Map();
     for(const c of groupList()){ if(c.ux===undefined){ c.ux=(c.lng+180)/360; c.uy=uy(c.lat); }
@@ -2763,7 +2819,8 @@ function drawBubbles(mode){
     L.forEach(o=>{ const n=o.l.length; if(!n) return;
       if(n<4) o.l.forEach(c=>dots.push({c,x:c.ux*S+ox,y:c.uy*S+oy}));
       else nodes.push({ax:o.x/n*S+ox,ay:o.y/n*S+oy,b:[{dx:0,r:Math.min(44,13+1.5*Math.sqrt(n))}],v:n,o:{n,c:o.c},tone:byKey[o.l[0].city]}); });
-    P.forEach(p=>{ if(!onScreen(p.bbox,S,ox,oy,W,H)||(sel.size&&!sel.has(p.key))) return; p.dists.forEach(d=>names.push({name:d.name,x:(d.label[0]+180)/360*S+ox,y:uy(d.label[1])*S+oy})); });
+    P.forEach(p=>{ if(!onScreen(p.bbox,S,ox,oy,W,H)||(sel.size&&!sel.has(p.key))) return; if(suz&&!varP(p)) return; if(suz&&z<8.8){ names.push({name:p.name,x:(p.label[0]+180)/360*S+ox,y:uy(p.label[1])*S+oy}); return; }
+      p.dists.forEach(d=>{ if(!suz||varD(d)) names.push({name:d.name,x:(d.label[0]+180)/360*S+ox,y:uy(d.label[1])*S+oy}); }); });
   } else {
     const dist=mode==='dist', m=dist?groupDists():groupData().p, mx=maxOf(m), rMax=dist?Math.min(50,Math.max(22,28+10*(z-7))):40*k, rMin=dist?6:4.5*k;
     const add=(o,v,p,d)=>{ const n=seg.val(v); if(!n) return; nodes.push({ax:(o.label[0]+180)/360*S+ox,ay:uy(o.label[1])*S+oy,b:[{dx:0,r:Math.max(rMin,rMax*Math.sqrt(n/mx))}],v:n,o:v,p,d,name:o.name,key:!dist&&KEY_PROV.has(p.key)}); };
@@ -2776,7 +2833,7 @@ function drawBubbles(mode){
   nodes.forEach(n=>bubbles.push({x:n.x,y:n.y,r:n.b[0].r,v:n.v,o:n.o,p:n.p,d:n.d,name:n.name,key:n.key,tone:n.p||n.tone}));
   bubbles.sort((a,b)=>b.r-a.r);
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
-  const FONT_=UI_FONT, few=bubbles.length<=20, fill=b=>flt.cust==='1'?BUB_C:flt.cust==='0'?BUB_P:b.tone?PAL_BUB[b.tone.color]:'#c3ced6';
+  const FONT_=UI_FONT, few=bubbles.length<=20||(isActive()&&bubbles.length<=45), fill=b=>flt.cust==='1'?BUB_C:flt.cust==='0'?BUB_P:b.tone?PAL_BUB[b.tone.color]:'#c3ced6';
   const open=b=>mode!=='prov'||b.key||few||TW>1700;       // ülke görünümünde yazı yalnızca şubeli illerde
   bubbles.forEach(b=>{ if(b.x<-b.r||b.x>W+b.r||b.y<-b.r||b.y>H+b.r) return;
     const hot=b.p&&b.p===hoveredProv&&(!b.d||b.d===hoveredDist);
@@ -2788,6 +2845,7 @@ function drawBubbles(mode){
   const fs=(mode==='prov'?Math.max(10.5,Math.min(13.5,12*k)):12)*labelScale, put=[];
   subeYer().forEach(g=>put.push({x:g.x,y:g.y,w:30,h:28})); if(companies.length){ zn.yer=zoneYer(); zn.yer.forEach(g=>put.push({x:g.x,y:g.y,w:g.w,h:g.h})); }   // ad şube ve bölge simgelerinin altında kalmasın
   ctx.font=`600 ${fs.toFixed(1)}px ${FONT_}`; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.95)';
+  if(mode==='grid'&&dots.length<200) dots.forEach(o=>put.push({x:o.x,y:o.y,w:12,h:12}));
   const free=(x,y,w,h,big)=>!put.some(q=>Math.abs(x-q.x)<(w+q.w)/2&&Math.abs(y-q.y)<(h+q.h)/2)&&!bubbles.some(b=>{ if(big&&!b.key) return false; const dx=Math.max(0,Math.abs(x-b.x)-w/2),dy=Math.max(0,Math.abs(y-b.y)-h/2); return dx*dx+dy*dy<(b.r-.5)*(b.r-.5); });
   const cand=mode==='grid'?names.map(n=>({s:n.name,soft:true,p:()=>[[n.x,n.y],[n.x,n.y-28],[n.x,n.y+28],[n.x,n.y-56],[n.x,n.y+56]]}))
     :bubbles.filter(open).map(b=>({s:b.num?b.name:`${b.name} ${fmtN(b.v)}`,p:w=>{ const h=b.r+fs/2+2, s=b.r+w/2+3; const a=[[b.x,b.y+h],[b.x,b.y-h],[b.x+s,b.y],[b.x-s,b.y]]; for(const g of [0,8,16,24]) for(const [i,j] of [[.6,1],[-.6,1],[.6,-1],[-.6,-1],[1,.6],[1,-.6],[-1,.6],[-1,-.6]]) a.push([b.x+i*(s+(Math.abs(i)===1?g:0)),b.y+j*(h+(Math.abs(j)===1?g:0))]); return a; },must:b.key,b}));
@@ -3218,7 +3276,7 @@ function cmpRender(){
 function cmpRows(){
   const has=v=>v!==null&&v!==undefined, k=c=>c.kkb||{}, tl=f=>c=>has(k(c)[f])?kkbTL(k(c)[f]):null, dolu=(l,r)=>c=>{ const a=k(c)[l], b=k(c)[r]; return a===0?'Limit yok':has(a)&&has(b)?'%'+nf(kkbUse(a,b),0):null; };
   return [['Genel bilgiler',[
-      ['Müşteri durumu',c=>colInfo.cust?(c.isCustomer?'Müşterimiz':'Müşterimiz değil'):null],['Sektör',c=>c.sector||null],['İl / İlçe',c=>ilAd(c)?firmLoc(c):null],['Kuruluş yılı',c=>c.kurulus?String(c.kurulus.y):null],['Sermaye',c=>c.sermaye!==null?kkbTL(c.sermaye):null],['Planlama etiketi',c=>(planOf(c)||[,'Etiketsiz'])[1]],...(zSkor()?[['Potansiyel skoru',c=>{ const v=zSkor()(c); return v===null?'Yetersiz veri':v+'/100'; }]]:[])]],
+      ['Müşteri durumu',c=>colInfo.cust?(c.isCustomer?'Müşterimiz':'Müşterimiz değil'):null],['Sektör',c=>c.sector||null],['İl / İlçe',c=>ilAd(c)?firmLoc(c):null],['Kuruluş yılı',c=>c.kurulus?String(c.kurulus.y):null],['Firma yaşı',yasText],['Sermaye',c=>c.sermaye!==null?kkbTL(c.sermaye):null],['Planlama etiketi',c=>(planOf(c)||[,'Etiketsiz'])[1]],...(zSkor()?[['Potansiyel skoru',c=>{ const v=zSkor()(c); return v===null?'Yetersiz veri':v+'/100'; }]]:[])]],
     ['Ciro ve dış ticaret',[['Yıllık ciro (KKB)',tl('ciro')],['İhracat',c=>disText(disTicaret(c)?.ihr)],['İthalat',c=>disText(disTicaret(c)?.ith)]]],
     ['KKB limit ve risk',[['Tüm bankalar limiti',tl('limit')],['Tüm bankalar riski',tl('risk')],['Limit doluluğu',dolu('limit','risk')],['İlde sektör sırası',c=>{ const r=limitSira(c); return r?`${fmtN(r.n)} firma içinde ${fmtN(r.s)}.`:null; }],
       ['Kuveyt Türk limiti',tl('ktLimit')],['Kuveyt Türk riski',tl('ktRisk')],['Kuveyt Türk doluluğu',dolu('ktLimit','ktRisk')],['Cüzdan payımız',c=>{ const v=kkbPay(k(c)); return v===null?null:'%'+nf(v,0); }]]]];
@@ -3727,6 +3785,7 @@ function selectCompany(c,panTo){
     row('Sektör',c.sector||'Belirtilmemiş','card-row-key'),
     row('Sermaye',c.sermaye!==null?kkbTL(c.sermaye):'Belirtilmemiş','card-row-key'),
     c.kurulus?row('Kuruluş Tarihi',kurulusText(c.kurulus),'card-row-key'):'',
+    yasText(c)?row('Firma Yaşı',yasText(c),'card-row-key'):'',
     c.kkb&&c.kkb.ciro!==null?row('KKB Ciro',kkbTL(c.kkb.ciro),'card-row-key'):'',
     ...(dt=>dt?[['İhracat',dt.ihr],['İthalat',dt.ith]].map(([n,v])=>disText(v)?row(n+(colInfo.sample?' (örnek)':''),disText(v),'card-row-key'):''):[])(disTicaret(c))
   ].join('');
@@ -3832,7 +3891,7 @@ const SKOR_MOD=[
   {id:'sermaye',ad:'Sermaye',alan:'Sermaye',on:'Destekleyici',tip:'tutar',acik:'Firmanın sektör içindeki sermaye sırası. Gerçek iş hacmini zayıf yansıtır.',al:c=>c.sermaye,yaz:kkbTL},
   {id:'dis',ad:'Dış ticaret hacmi',alan:'Ihracat + Ithalat',on:'Yüksek',tip:'tutar',sifir:'gercek',acik:'Dış ticareti olmayan 0; olan firmalar sektör içi sırasına göre 50-100 alır.',al:c=>{ const d=disTicaret(c); return !d||(d.ihr===null&&d.ith===null)?null:(d.ihr||0)+(d.ith||0); },puan:p=>50+p/2,yaz:kkbTL},
   {id:'sektor',ad:'Sektör potansiyeli',alan:'Sektor',on:'Yüksek',tip:'tablo',acik:'Her sektöre 0-100 arası puanı siz verirsiniz. Boş bırakılan sektör eksik sayılır.',al:c=>c.sector||null,satir:()=>[...sectorCounts.keys()].sort((a,b)=>a.localeCompare(b,'tr')).map(k=>[k,k]),yaz:v=>v},
-  {id:'yas',ad:'Firma yaşı',alan:'KurulusTarihi',on:'Destekleyici',tip:'tablo',acik:'Her yaş aralığına 0-100 arası puanı siz verirsiniz. Boş bırakılan aralık eksik sayılır.',al:c=>{ const y=c.kurulus?new Date().getFullYear()-c.kurulus.y:-1; return y<0||y>300?null:YAS_BANT.reduce((r,b)=>y>=b[1]?b[0]:r,null); },satir:()=>YAS_BANT.map(b=>[b[0],b[0]]),yaz:v=>v},
+  {id:'yas',ad:'Firma yaşı',alan:'KurulusTarihi',on:'Destekleyici',tip:'tablo',acik:'Her yaş aralığına 0-100 arası puanı siz verirsiniz. Boş bırakılan aralık eksik sayılır.',al:c=>{ const y=firmaYas(c); return y?YAS_BANT.reduce((r,b)=>y.yil>=b[1]?b[0]:r,null):null; },satir:()=>YAS_BANT.map(b=>[b[0],b[0]]),yaz:v=>v},
   {id:'il',ad:'İl ticari ortamı',alan:'CityName + BDDK kredi, Ticaret Bakanlığı ihracat',on:'Destekleyici',tip:'hazir',acik:'İlin nakdi kredi ve ihracat sırasının ortalaması. Aynı ildeki tüm firmalar aynı puanı alır.',al:c=>byKey[c.city]?ftKeyOf(byKey[c.city]):null,p:v=>ilDilim.get(v)??null,yaz:v=>v},
   {id:'osb',ad:'OSB / teknokent konumu',alan:'Koordinat + bölge katmanı',on:'Destekleyici',tip:'hazir',sifir:'gercek',sifirAd:'Yakınında bölge yoksa',acik:`Bölge içinde 100, 5 km çevresinde 50 puan. Resmî listedeki ${ZYOK.length} bölgenin konumu bilinmediği için “yakınında yok” kesin değildir.`,al:c=>skYakin().get(c.id)||0,p:v=>v,yaz:v=>v===100?'bölge içinde':v===50?'5 km çevresinde':'yakınında bilinen bölge yok'}];
 const SK_KEY='harita360_skor_taslak', skBos=()=>({esik:50,kapsam:'aday',aktif:null,m:Object.fromEntries(SKOR_MOD.map(m=>[m.id,{on:false,w:null,min:null,max:null,sifir:m.sifir||'eksik',t:{}}]))});
