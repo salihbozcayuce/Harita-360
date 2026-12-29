@@ -1569,7 +1569,7 @@ function refresh(){
   listLimit=150;
   const act=isActive();
   filtered = act ? filterCompanies($('searchInput').value) : [];
-  $('resetFilters').hidden = $('resetBar').hidden = !act;
+  $('resetFilters').hidden = $('resetBar').hidden = !act; if(!act&&nlUyg&&!nlIs) nlTemiz();   // son filtre etiketten kaldırıldıysa arama da boşalır
   $('matchCount').textContent = companies.length ? (act ? `${filtered.length.toLocaleString('tr-TR')} / ${companies.length.toLocaleString('tr-TR')} firma` : '') : '';
   const es=$('emptyState');
   if(!companies.length){ es.textContent='Örnek veri hazırlanıyor…'; es.classList.remove('hide'); }
@@ -2309,6 +2309,20 @@ function nlParse(text){
   if(K.min!==undefined){ if(zSkor()) spec.skor=[K.min,K.max]; else not.push('Potansiyel skoru kapalı. Yönetim sekmesinde ağırlıkları seçip “Haritada Kullan”a basın.'); }
   spec.not=[spec.not,...not].filter(Boolean).join(' '); return spec;
 }
+/* Arama kutusu boşalınca yalnızca aramanın koyduğu filtreler kalkar; elle eklenenler durur */
+let nlUyg=null, nlIs=false;
+function nlTemiz(){ nlLast=nlUyg=null; $('nlInput').value=''; $('nlRes').innerHTML=''; }
+function nlGeri(){
+  const s=nlUyg; nlTemiz(); if(!s) return;
+  if(s.sube&&sube&&sube.ad===s.sube.ad){ subeDrop(); subeCard=null; }
+  (s.prov||[]).forEach(k=>sel.delete(k)); [...selectedDists].forEach(d=>{ if((s.dists||[]).includes(d.name)||!sel.size) selectedDists.delete(d); }); syncSelectedDistrict();
+  (s.sect||[]).forEach(n=>selSectors.delete(n)); (s.plan||[]).forEach(k=>selPlans.delete(k));
+  if(s.cust&&flt.cust===s.cust) flt.cust=''; if(s.isnew&&flt.isnew===s.isnew) flt.isnew=''; syncSeg();
+  if(s.name&&$('searchInput').value===s.name) $('searchInput').value=''; if(s.vkn&&$('vknInput').value===s.vkn) $('vknInput').value='';
+  if(s.skor&&zn.smin===s.skor[0]&&zn.smax===s.skor[1]){ zn.smin=0; zn.smax=100; }
+  if(hasSermaye&&(s.smin!==null||s.smax!==null)){ $('sermayeMin').value=sermayeBounds.min; $('sermayeMax').value=sermayeBounds.max; updateSlicer(); }
+  updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters();
+}
 function nlFiltre(text,q0){
   const S=nlSube(q0), q=S.q, tk=nlTok(q), spec=nlYeni(text), notes=[];
   spec.plan=nlPlan(tk,q);
@@ -2365,7 +2379,8 @@ function nlLabels(s){
   if(s.smin!==null&&s.smax!==null) L.push('Sermaye: '+fmtMoney(s.smin)+' – '+fmtMoney(s.smax)); else if(s.smin!==null) L.push('Sermaye ≥ '+fmtMoney(s.smin)); else if(s.smax!==null) L.push('Sermaye ≤ '+fmtMoney(s.smax));
   return L;
 }
-function nlApply(s){
+function nlApply(s){ nlIs=true; try{ nlUygula(s); nlUyg=s; } finally{ nlIs=false; } }
+function nlUygula(s){
   const sb=s.sube&&SUBE.find(x=>x.ad===s.sube.ad); if(!sb) subeDrop(); zoneDrop();
   sel.clear(); selectedDist=null; selectedDists.clear(); s.prov.forEach(k=>{ if(byKey[k]) sel.add(k); });
   if(sel.size===1&&s.dists.length){ const p=byKey[[...sel][0]]; (p.dists||[]).forEach(d=>{ if(s.dists.includes(d.name)) selectedDists.add(d); }); syncSelectedDistrict(); }
@@ -2380,7 +2395,7 @@ function nlApply(s){
 }
 let nlLast=null;
 function nlSearch(){
-  const text=$('nlInput').value.trim(), box=$('nlRes'); if(!text){ box.innerHTML=''; nlLast=null; return; }
+  const text=$('nlInput').value.trim(), box=$('nlRes'); if(!text){ nlGeri(); return; }
   const spec=nlParse(text); nlLast=spec;
   if(nlEmpty(spec)){ box.innerHTML='<span class="nl-warn">'+(spec.not?escapeHtml(spec.not):!companies.length?'Veri hazırlanıyor, birazdan tekrar deneyin.':'Anlaşılamadı. Firma unvanı, VKN, skor (ör. “skoru 80 üzeri”), şubeye uzaklık (ör. “Konya ticari şubesinden en fazla 3 km”), il, sektör, müşteri / yeni firma durumu, planlama etiketi (ör. “öncelikli”) veya sermaye (ör. “5 milyon üzeri”) belirtmeyi deneyin.')+'</span>'; nlLast=null; return; }
   const warn=[]; if(spec.not) warn.push(escapeHtml(spec.not)); if(!companies.length&&(spec.sube||spec.sect.length||spec.smin!==null||spec.smax!==null)) warn.push('Örnek veri hazırlanıyor, birazdan tekrar deneyin.');
@@ -2412,6 +2427,7 @@ $('nlFavs').addEventListener('click',e=>{
   $('nlRes').innerHTML='<div>Uygulanan filtreler:</div><div class="nl-chips">'+nlLabels(spec).map(l=>'<span class="nl-chip">'+escapeHtml(l)+'</span>').join('')+'</div><div>'+(companies.length?filtered.length.toLocaleString('tr-TR')+' firma bulundu.':'')+'</div>';
 });
 $('nlGo').addEventListener('click',nlSearch);
+$('nlInput').addEventListener('input',e=>{ if(!e.target.value.trim()) nlGeri(); });
 $('nlInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); nlSearch(); } });
 nlRenderFavs();
 /* ---------- CSV ÇIKTISI: uygulanan filtrelerin kitlesi ---------- */
@@ -2433,7 +2449,7 @@ function setFilter(key,value){flt[key]=value;syncSeg();refresh();zoomToFilters()
 function resetFilters(){
   subeDrop(); rtEnd(); zoneDrop(); zn.card=null; Object.assign(zn,{il:'',ilce:'',loc:'both',km:5,smin:0,smax:100}); $('zoneInput').value=''; zoneKat(false,false); subeCard=null; subeIl=''; $('subeIl').value=''; $('subeInput').value='';
   drawnArea=null; areaDraft=[]; areaSelectMode=false; areaDrawing=false; document.body.classList.remove('area-selecting'); updateAreaUI();
-  nlLast=null; $('nlInput').value=''; $('nlRes').innerHTML='';
+  nlTemiz();
   sel.clear(); selectedDist=null; selectedDists.clear(); updateDistrictOptions(); flt={cust:'',isnew:''}; syncSeg(); selSectors.clear(); selPlans.clear(); $('sectorInput').value=''; $('cityInput').value=''; $('searchInput').value=''; $('vknInput').value='';
   if(hasSermaye){ $('sermayeMin').value=sermayeBounds.min; $('sermayeMax').value=sermayeBounds.max; updateSlicer(); }
   updateDistrictOptions(); renderCityList(); refresh(); zoomToFilters();
